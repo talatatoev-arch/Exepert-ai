@@ -1,0 +1,186 @@
+const translations={
+uz:{studio:"Studio",how:"Qanday ishlaydi",login:"Kirish",signup:"Ro‘yxatdan o‘tish",logout:"Chiqish",eyebrow:"YANGI AVLOD AI VIDEO STUDIYASI",headline:'G‘oyangizni <span>kinoga</span> aylantiring.',subhead:"Matn yoki rasm orqali o‘z videongizni yarating. Hammasi bitta joyda.",workspace:"IJODIY MAYDON",create:"Video yaratish",ready:"Tayyor",type:"Yaratish turi",textMode:"✦ Matndan video",imageMode:"▧ Rasmdan video",describe:"Videongizni tasvirlab bering",promptPlaceholder:"Masalan: Quyosh botayotgan paytda futuristik shahar...",upload:"Rasm tanlash uchun bosing",duration:"Davomiyligi",minimum:"Minimal davomiylik — 35 soniya",format:"Video formati",voice:"Ovoz",quality:"Sifat",generate:"Video yaratish",notice:"Video yaratish uchun hisobingizga kiring. AI xizmatining bepul limitlari bo‘lishi mumkin.",result:"NATIJA",yourVideo:"Videongiz",emptyTitle:"Ijodingiz shu yerda paydo bo‘ladi",emptySub:"Tavsif yozing va video yaratishni boshlang",from35:"35 soniyadan boshlab",qualityNote:"*Yakuniy sifat va davomiylik ulangan AI xizmatiga bog‘liq.",simple:"ODDIY JARAYON",threeSteps:"Uch qadamda video",s1:"G‘oyani yozing",s1p:"Sahnani tasvirlang yoki rasm yuklang.",s2:"Sozlamalarni tanlang",s2p:"35 soniya yoki uzunroq davomiylikni tanlang.",s3:"Videoni oling",s3p:"Tayyor videoni ko‘ring va saqlang.",welcome:"Xush kelibsiz",authDesc:"Davom etish uchun hisobingizga kiring.",password:"Parol",needAccount:"Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting",needLogin:"Hisobingiz bormi? Kiring"},
+ru:{studio:"Студия",how:"Как это работает",login:"Войти",signup:"Регистрация",logout:"Выйти",eyebrow:"AI ВИДЕОСТУДИЯ НОВОГО ПОКОЛЕНИЯ",headline:'Превратите идею в <span>кино</span>.',subhead:"Создавайте видео из текста или изображения в одном месте.",workspace:"ТВОРЧЕСКАЯ СТУДИЯ",create:"Создать видео",ready:"Готово",type:"Тип создания",textMode:"✦ Текст в видео",imageMode:"▧ Изображение в видео",describe:"Опишите ваше видео",promptPlaceholder:"Например: футуристический город на закате...",upload:"Нажмите, чтобы выбрать изображение",duration:"Длительность",minimum:"Минимальная длительность — 35 секунд",format:"Формат видео",voice:"Озвучка",quality:"Качество",generate:"Создать видео",notice:"Войдите, чтобы создавать видео. У AI-сервиса могут быть бесплатные лимиты.",result:"РЕЗУЛЬТАТ",yourVideo:"Ваше видео",emptyTitle:"Ваше творение появится здесь",emptySub:"Опишите идею и начните создание",from35:"От 35 секунд",qualityNote:"*Качество и длительность зависят от подключённого AI-сервиса.",simple:"ПРОСТОЙ ПРОЦЕСС",threeSteps:"Видео за три шага",s1:"Опишите идею",s1p:"Опишите сцену или загрузите изображение.",s2:"Выберите настройки",s2p:"Выберите длительность от 35 секунд.",s3:"Получите видео",s3p:"Просмотрите и сохраните готовое видео.",welcome:"Добро пожаловать",authDesc:"Войдите, чтобы продолжить.",password:"Пароль",needAccount:"Нет аккаунта? Зарегистрируйтесь",needLogin:"Уже есть аккаунт? Войти"},
+en:{studio:"Studio",how:"How it works",login:"Log in",signup:"Sign up",logout:"Log out",eyebrow:"NEXT-GENERATION AI VIDEO STUDIO",headline:'Turn your ideas into <span>cinema</span>.',subhead:"Create videos from text or images, all in one place.",workspace:"CREATIVE WORKSPACE",create:"Create a video",ready:"Ready",type:"Creation mode",textMode:"✦ Text to Video",imageMode:"▧ Image to Video",describe:"Describe your video",promptPlaceholder:"Example: a futuristic city at sunset...",upload:"Click to choose an image",duration:"Duration",minimum:"Minimum duration — 35 seconds",format:"Video format",voice:"Voice",quality:"Quality",generate:"Generate video",notice:"Sign in to generate videos. The AI provider may have free-tier limits.",result:"RESULT",yourVideo:"Your video",emptyTitle:"Your creation will appear here",emptySub:"Describe your idea and start creating",from35:"From 35 seconds",qualityNote:"*Final quality and duration depend on the connected AI service.",simple:"SIMPLE PROCESS",threeSteps:"Video in three steps",s1:"Describe your idea",s1p:"Describe a scene or upload an image.",s2:"Choose settings",s2p:"Choose a duration of at least 35 seconds.",s3:"Get your video",s3p:"Preview and save your finished video.",welcome:"Welcome",authDesc:"Sign in to continue.",password:"Password",needAccount:"No account? Sign up",needLogin:"Already have an account? Log in"}
+};
+let mode="text",authMode="login",supabase=null,user=null;
+const $=id=>document.getElementById(id);
+function t(key){return translations[$("lang").value][key]||key}
+function setLanguage(lang){document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));document.querySelectorAll("[data-t-html]").forEach(el=>el.innerHTML=t(el.dataset.tHtml));document.querySelectorAll("[data-t-placeholder]").forEach(el=>el.placeholder=t(el.dataset.tPlaceholder));}
+function showMessage(text,isError=true){$("message").textContent=text;$("message").style.color=isError?"#ffc09f":"#8de4bf"}
+function authUI(){ $("loginBtn").classList.toggle("hidden",!!user);$("signupBtn").classList.toggle("hidden",!!user);$("logoutBtn").classList.toggle("hidden",!user);}
+function openAuth(kind){authMode=kind;$("modal").classList.remove("hidden");$("modalTitle").textContent=kind==="signup"?t("signup"):t("welcome");$("modalDesc").textContent=kind==="signup"?t("needLogin"):t("authDesc");$("authSubmit").textContent=kind==="signup"?t("signup"):t("login");$("toggleAuth").textContent=kind==="signup"?t("needLogin"):t("needAccount");$("authMessage").textContent="";}
+function closeAuth(){$("modal").classList.add("hidden")}
+$("lang").addEventListener("change",e=>setLanguage(e.target.value));
+$("loginBtn").onclick=()=>openAuth("login");$("signupBtn").onclick=()=>openAuth("signup");$("closeModal").onclick=closeAuth;
+$("toggleAuth").onclick=()=>openAuth(authMode==="login"?"signup":"login");
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeAuth()});
+document.querySelectorAll(".mode").forEach(btn=>btn.onclick=()=>{mode=btn.dataset.mode;document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b===btn));$("uploadWrap").classList.toggle("hidden",mode!=="image")});
+$("image").onchange=()=>{$("filename").textContent=$("image").files[0]?.name||"PNG, JPG yoki WEBP · 10 MB gacha"};
+const cfg=window.EXPERT_AI_CONFIG||{};
+const configured=cfg.SUPABASE_URL?.startsWith("https://")&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes("YOUR_");
+if(configured&&window.supabase){supabase=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);supabase.auth.getSession().then(({data})=>{user=data.session?.user||null;authUI()});supabase.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;authUI()})}
+else {$("message").textContent="Sayt interfeysi tayyor. Hisoblar va video yaratishni yoqish uchun config.js fayliga Supabase kalitlari kerak."; }
+$("authForm").onsubmit=async e=>{e.preventDefault();if(!supabase){$("authMessage").textContent="Avval config.js fayliga Supabase URL va anon key kiriting.";return}
+const email=$("email").value.trim(),password=$("password").value;$("authSubmit").disabled=true;
+try{let result=authMode==="signup"?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});if(result.error)throw result.error;$("authMessage").textContent=authMode==="signup"?"Ro‘yxatdan o‘tish so‘rovi yuborildi. Email tasdiqlash talab qilinishi mumkin.":"Muvaffaqiyatli kirdingiz.";if(authMode==="login")setTimeout(closeAuth,700)}
+catch(err){$("authMessage").textContent=err.message||"Xatolik yuz berdi."}finally{$("authSubmit").disabled=false}};
+$("logoutBtn").onclick=async()=>{if(supabase)await supabase.auth.signOut()};
+$("generate").onclick=async()=>{
+const prompt=$("prompt").value.trim(),duration=Number($("duration").value),file=$("image").files[0];
+if(!prompt){showMessage("Iltimos, video tavsifini yozing.");return}
+if(duration<35){showMessage("Video kamida 35 soniya bo‘lishi kerak.");return}
+if(mode==="image"&&!file){showMessage("Iltimos, rasm yuklang.");return}
+if(file&&file.size>10*1024*1024){showMessage("Rasm hajmi 10 MB dan oshmasin.");return}
+if(!user){showMessage("Video yaratish uchun avval ro‘yxatdan o‘ting yoki tizimga kiring.");openAuth("signup");return}
+if(!supabase){showMessage("Supabase sozlanmagan. README faylidagi sozlash bosqichlarini bajaring.");return}
+showMessage("AI video provayderi hali ulanmagan. README faylidagi server funksiyasini AI provayderiga ulash kerak.");
+};
+setLanguage("uz");// Supabase loyihangiz yaratilgach, quyidagi ikki qiymatni to‘ldiring.
+// Bu yerga faqat Project URL va anon/public key qo‘yiladi.
+// service_role key yoki boshqa maxfiy kalitlarni hech qachon brauzerga yozmang.
+window.EXPERT_AI_CONFIG = {
+  SUPABASE_URL: "YOUR_SUPABASE_PROJECT_URL",
+  SUPABASE_ANON_KEY: "✦ YANGI AVLOD AI VIDEO STUDIYASI
+G‘oyangizni kinoga aylantiring.
+
+Matn yoki rasm orqali o‘z videongizni yarating. Hammasi bitta joyda.
+
+✦ Text to Video▧ Image to Video◎ UZ · RU · EN
+IJODIY MAYDON
+Video yaratish
+
+● Tayyor
+Yaratish turi
+✦ Matndan video▧ Rasmdan video
+Videongizni tasvirlab bering
+Rasm tanlash uchun bosingPNG, JPG yoki WEBP · 10 MB gacha
+DavomiyligiMinimal davomiylik — 35 soniya
+Video formati
+Ovoz
+Sifat
+✦ Video yaratish→
+Video yaratish uchun hisobingizga kiring. AI xizmatining bepul limitlari bo‘lishi mumkin.
+
+NATIJA
+Videongiz
+
+•••
+✦
+Ijodingiz shu yerda paydo bo‘ladiTavsif yozing va video yaratishni boshlang
+35 soniyadan boshlabHD*
+*Yakuniy sifat va davomiylik ulangan AI xizmatiga bog‘liq.
+
+ODDIY JARAYON
+Uch qadamda video
+
+01
+G‘oyani yozing
+
+Sahnani tasvirlang yoki rasm yuklang.
+
+02
+Sozlamalarni tanlang
+
+35 soniya yoki uzunroq davomiylikni tanlang.
+
+03
+Videoni oling
+
+Tayyor videoni ko‘ring va saqlang.
+
+✦ EXPERT AI© 2026 EXPERT AI
+×
+✦ EXPERT AI
+Xush kelibsiz
+
+Davom etish uchun hisobingizga kiring.
+
+EmailParolKirish
+Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting# EXPERT AI — boshlang‘ich loyiha
+
+Ushbu loyiha uch tilli (o‘zbek/rus/ingliz) frontend, Supabase Auth ulash nuqtasi va xavfsiz server funksiyasi skeletini o‘z ichiga oladi.
+
+## Hozir nimalar ishlaydi?
+- Moslashuvchan premium interfeys.
+- UZ / RU / EN til almashtirish.
+- Text-to-video / image-to-video rejimlari.
+- 35, 45, 60, 90 soniya davomiylik tanlovi; 35 soniyadan past qiymat bloklanadi.
+- Supabase email/parol ro‘yxatdan o‘tish va kirish (kalitlar kiritilgach).
+
+## Muhim cheklov
+AI video generatsiyasi hali tayyor provayderga ulanmagan. Bu kod o‘z-o‘zidan video yaratmaydi. Haqiqiy generatsiya uchun video API kerak; bepul tariflar odatda limitli va 35+ soniyani bitta generatsiyada qo‘llamasligi mumkin. Agar provayder qisqa kliplar bersa, server tomonda bir nechta klipni birlashtirish talab etiladi. Hech qachon API secret kalitini `config.js` yoki boshqa brauzer fayliga qo‘ymang.
+
+## 1. Supabase sozlash
+1. Supabase-да loyiha yarating: https://supabase.com/dashboard
+2. Project Settings → API bo‘limidan Project URL va anon/public key ni oling.
+3. `config.js` faylidagi `YOUR_SUPABASE_PROJECT_URL` va `YOUR_SUPABASE_ANON_PUBLIC_KEY` qiymatlarini almashtiring.
+4. Authentication → URL Configuration bo‘limida saytingiz manzilini Site URL va Redirect URLs ga qo‘shing.
+5. Email tasdiqlash sozlamalarini tekshiring.
+
+## 2. Saytni bepul internetga chiqarish (GitHub Pages)
+1. https://github.com saytida hisob yarating va New repository bosing.
+2. Repository nomini `expert-ai` qiling, Public tanlang.
+3. Ushbu ZIP ichidagi fayllarni ochib, barcha fayllarni repository'ning bosh sahifasiga (root) yuklang. `index.html` eng yuqori papkada bo‘lsin.
+4. Repository → Settings → Pages → Build and deployment bo‘limida Deploy from a branch tanlang.
+5. Branch: `main`, folder: `/ (root)` qilib Save bosing.
+6. Bir oz kuting; saytingiz `https://GITHUB-USERNAME.github.io/expert-ai/` manzilida ochiladi.
+
+## 3. Google'da ko‘rinishi
+1. Sayt internetga chiqqach, Google Search Console: https://search.google.com/search-console/ ga kiring.
+2. URL-prefix property sifatida saytingiz URL manzilini qo‘shing va ko‘rsatmalarga muvofiq egalikni tasdiqlang.
+3. URL Inspection orqali bosh sahifa manzilini tekshirib, Request indexing bosing.
+4. Indekslash bir necha kun yoki undan ko‘proq vaqt olishi mumkin; Google chiqishni kafolatlamaydi.
+
+## 4. AI video funksiyasini tugatish
+Supabase Edge Function `supabase/functions/generate-video/index.ts` hozir xavfsiz placeholder. Uni tanlangan video provayder API hujjatiga ko‘ra to‘ldirish, provayder kalitini Supabase secrets ichida saqlash, foydalanuvchi limitlari va fayl saqlash siyosatini qo‘shish kerak. Provider 35+ soniya generatsiyani qo‘llashini alohida tekshiring.
+
+## Eslatma
+GitHub Pages statik frontend uchun. Supabase auth/backend alohida xizmat. Google'da indekslanish avtomatik va darhol bo‘lmaydi. GitHub Pages bepul rejada public repository talab qiladi; repository ichiga parol, maxfiy kalit yoki shaxsiy ma'lumot joylamang.
+# EXPERT AI — boshlang‘ich loyiha
+
+Ushbu loyiha uch tilli (o‘zbek/rus/ingliz) frontend, Supabase Auth ulash nuqtasi va xavfsiz server funksiyasi skeletini o‘z ichiga oladi.
+
+## Hozir nimalar ishlaydi?
+- Moslashuvchan premium interfeys.
+- UZ / RU / EN til almashtirish.
+- Text-to-video / image-to-video rejimlari.
+- 35, 45, 60, 90 soniya davomiylik tanlovi; 35 soniyadan past qiymat bloklanadi.
+- Supabase email/parol ro‘yxatdan o‘tish va kirish (kalitlar kiritilgach).
+
+## Muhim cheklov
+AI video generatsiyasi hali tayyor provayderga ulanmagan. Bu kod o‘z-o‘zidan video yaratmaydi. Haqiqiy generatsiya uchun video API kerak; bepul tariflar odatda limitli va 35+ soniyani bitta generatsiyada qo‘llamasligi mumkin. Agar provayder qisqa kliplar bersa, server tomonda bir nechta klipni birlashtirish talab etiladi. Hech qachon API secret kalitini `config.js` yoki boshqa brauzer fayliga qo‘ymang.
+
+## 1. Supabase sozlash
+1. Supabase-да loyiha yarating: https://supabase.com/dashboard
+2. Project Settings → API bo‘limidan Project URL va anon/public key ni oling.
+3. `config.js` faylidagi `YOUR_SUPABASE_PROJECT_URL` va `YOUR_SUPABASE_ANON_PUBLIC_KEY` qiymatlarini almashtiring.
+4. Authentication → URL Configuration bo‘limida saytingiz manzilini Site URL va Redirect URLs ga qo‘shing.
+5. Email tasdiqlash sozlamalarini tekshiring.
+
+## 2. Saytni bepul internetga chiqarish (GitHub Pages)
+1. https://github.com saytida hisob yarating va New repository bosing.
+2. Repository nomini `expert-ai` qiling, Public tanlang.
+3. Ushbu ZIP ichidagi fayllarni ochib, barcha fayllarni repository'ning bosh sahifasiga (root) yuklang. `index.html` eng yuqori papkada bo‘lsin.
+4. Repository → Settings → Pages → Build and deployment bo‘limida Deploy from a branch tanlang.
+5. Branch: `main`, folder: `/ (root)` qilib Save bosing.
+6. Bir oz kuting; saytingiz `https://GITHUB-USERNAME.github.io/expert-ai/` manzilida ochiladi.
+
+## 3. Google'da ko‘rinishi
+1. Sayt internetga chiqqach, Google Search Console: https://search.google.com/search-console/ ga kiring.
+2. URL-prefix property sifatida saytingiz URL manzilini qo‘shing va ko‘rsatmalarga muvofiq egalikni tasdiqlang.
+3. URL Inspection orqali bosh sahifa manzilini tekshirib, Request indexing bosing.
+4. Indekslash bir necha kun yoki undan ko‘proq vaqt olishi mumkin; Google chiqishni kafolatlamaydi.
+
+## 4. AI video funksiyasini tugatish
+Supabase Edge Function `supabase/functions/generate-video/index.ts` hozir xavfsiz placeholder. Uni tanlangan video provayder API hujjatiga ko‘ra to‘ldirish, provayder kalitini Supabase secrets ichida saqlash, foydalanuvchi limitlari va fayl saqlash siyosatini qo‘shish kerak. Provider 35+ soniya generatsiyani qo‘llashini alohida tekshiring.
+
+## Eslatma
+GitHub Pages statik frontend uchun. Supabase auth/backend alohida xizmat. Google'da indekslanish avtomatik va darhol bo‘lmaydi. GitHub Pages bepul rejada public repository talab qiladi; repository ichiga parol, maxfiy kalit yoki shaxsiy ma'lumot joylamang.
+• 3D multfilm
+• Roblox uslubi
+• Anime
+• Kino
+• Kiberpank
+• Plastilin
+• Realistik
